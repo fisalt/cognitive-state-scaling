@@ -1,0 +1,10 @@
+Cognitive State Scaling
+Copyright 2026 Ning Wang
+
+This research project is informed by and interoperates with the Flash Linear Attention
+ecosystem. Flash Linear Attention is Copyright 2024 Songlin Yang and is distributed under
+the MIT License. No upstream source code is vendored in this initial reference release.
+
+MVA is described in:
+Ning Wang, Zekun Li, Tongxin Bai, Man Yao, Zhen Qin, and Guoqi Li. "MVA: Linear Attention
+with High-order Query-Keys Integration and Multi-level Vocabulary Decomposition." ICML 2025.
