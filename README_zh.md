@@ -129,6 +129,22 @@ GPA 最重要的贡献不是直接分配这个不可实现的平坦上界，而�
 - `OEM`：带可学习前置记忆的 RSA；
 - 测试：梯度有限性、OEM 初始状态梯度、整段与逐 token 流式等价性。
 
+### 完整 Qwen/Triton 实验源码
+
+此前在 `/home/wangning/rsa2_qwen3` 中实际使用的研究代码已经按源码快照公开到
+[`experimental/qwen_multilevel`](experimental/qwen_multilevel/README.md)，包括：
+
+- 两阶段、多级 DeltaNet/Gated DeltaNet 注意力；
+- transpose-aware GDN、direct slot、残差传播、可学习前置状态和 4/8/16 级融合算子；
+- 上述算子依赖的本地修改版 FLA Python/Triton 源码；
+- Qwen3/Qwen3.5 模型替换、训练入口和 DeepSpeed 配置；
+- LoRA 参数提取与完整权重合并、Hugging Face `auto_map`、KV/状态缓存和 lm-eval；
+- 正确性、梯度、checkpoint、融合、效率、smoke 与长上下文测试脚本；
+- 为便于追溯保留的历史开发版本。
+
+快照不包含基础模型、数据、checkpoint、评测输出、缓存或凭据。该目录保留了真实研究
+过程，因此同时存在推荐入口与历史脚本；请先阅读目录内 README 和源码清单。
+
 ```bash
 git clone https://github.com/fisalt/cognitive-state-scaling.git
 cd cognitive-state-scaling

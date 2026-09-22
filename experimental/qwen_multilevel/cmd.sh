@@ -1,0 +1,43 @@
+torchrun --nproc_per_node=8  --master_port=29500 RLALM_train_PL_qwen_CPT3.py  \
+        --bf16 True \
+        --output_dir RSA__qwen3_4B__8k__4levels_nometala_qkvoudgc_1e4lrc_CPT \
+        --model_name_or_path "Qwen/Qwen3-4B" \
+        --model_max_length 8192 \
+        --cache_dir ./ \
+        --use_flash_attn False \
+        --low_rank_training True \
+        --per_device_train_batch_size 2     \
+        --gradient_accumulation_steps 4     \
+        --save_strategy "steps"     \
+        --save_steps 100     \
+        --save_total_limit 5     \
+        --learning_rate 2e-4    \
+        --weight_decay 0.01     \
+        --warmup_steps 100     \
+        --lr_scheduler_type "cosine"     \
+        --deepspeed "ds_configs/stage0.json" \
+        --logging_steps 1     \
+        --tf32 True \
+        --max_steps 200000
+
+torchrun --nproc_per_node=8  --master_port=29500 RLALM_train_PL_qwen_CPT3.py  \
+        --bf16 True \
+        --output_dir RSA__qwen3_4B__8k__4levels_nometala_qkvoudgc_1e4lrc_CPT \
+        --model_name_or_path "Qwen/Qwen3-4B-Thinking-2507" \
+        --model_max_length 8192 \
+        --cache_dir ./models \
+        --use_flash_attn False \
+        --low_rank_training True \
+        --per_device_train_batch_size 2     \
+        --gradient_accumulation_steps 4     \
+        --save_strategy "steps"     \
+        --save_steps 100     \
+        --save_total_limit 5     \
+        --learning_rate 2e-4    \
+        --weight_decay 0.01     \
+        --warmup_steps 100     \
+        --lr_scheduler_type "cosine"     \
+        --deepspeed "ds_configs/stage0.json" \
+        --logging_steps 1     \
+        --max_steps 200000
+    

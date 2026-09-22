@@ -218,6 +218,26 @@ state objects from every forward pass.
 - Tests for output shape, finite gradients, OEM memory gradients, and full-sequence versus
   token-streaming equivalence.
 
+### Full Qwen/Triton research snapshot
+
+The repository now also includes the complete source snapshot used in the preceding Qwen3
+and Qwen3.5 experiments under
+[`experimental/qwen_multilevel`](experimental/qwen_multilevel/README.md):
+
+- two-stage and multi-level DeltaNet/Gated DeltaNet attention modules;
+- transpose-aware GDN, direct-slot projection, residual propagation, learned prefix state,
+  and 4/8/16-level fused bridge kernels;
+- the locally modified FLA Python/Triton source tree required by those operators;
+- Qwen3/Qwen3.5 model replacements, training entry points, DeepSpeed configurations, LoRA
+  extraction/merge, Hugging Face `auto_map`, generation-cache, and lm-eval tooling;
+- correctness, gradient, checkpointing, integration, performance, and smoke tests;
+- historical development variants retained for research traceability.
+
+This experimental snapshot is substantially less polished than the semantic reference API.
+It preserves the actual research lineage and working scripts while excluding model weights,
+datasets, checkpoints, caches, and evaluation outputs. Use its manifest and README to select
+the current canonical path instead of treating every archived script as recommended.
+
 The references intentionally use Python recurrence so every state transition is visible.
 They define correctness targets for Triton kernels; they are not speed benchmarks.
 

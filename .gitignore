@@ -13,3 +13,14 @@ wandb/
 *.pth
 *.bin
 *.safetensors
+
+# Large-model experimental artifacts
+**/eval_checkpoints/
+**/lm_eval_results/
+**/checkpoint-*/
+**/Qwen*-Base/
+**/Qwen*_CPT/
+**/models--*/
+**/runs/
+**/logs/
+**/core.*

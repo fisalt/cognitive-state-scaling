@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.so
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoint-*/
+eval_checkpoints/
+lm_eval_results/
+Qwen*-Base/
+Qwen*_CPT/
+models--*/
+outputs/
+wandb/
+logs/
+core.*

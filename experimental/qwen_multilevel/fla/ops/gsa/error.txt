@@ -1,0 +1,38 @@
+mk
+   📊 Max absolute diff1: 0.000000
+   📊 Mean absolute diff1: 0.000000
+   📊 Max relative diff1: 0.000000
+ckw:
+  📊 Max absolute diff1: 0.001953
+   📊 Mean absolute diff1: 0.000185
+   📊 Max relative diff1: 0.122070
+ok:
+if ckw==
+   📊 Max absolute diff1: 0.000000
+   📊 Mean absolute diff1: 0.000000
+   📊 Max relative diff1: 0.000000
+p:
+  📊 Max absolute diff1: 0.007812
+   📊 Mean absolute diff1: 0.000058
+   📊 Max relative diff1: 0.433594
+
+qoks:
+
+   📊 Max absolute diff1: 0.001953
+   📊 Mean absolute diff1: 0.000136
+   📊 Max relative diff1: 8.500000
+
+qv:
+   📊 Max absolute diff1: 0.001953
+   📊 Mean absolute diff1: 0.000136
+   📊 Max relative diff1: 8.500000
+
+ov:
+   📊 Max absolute diff1: 0.031250
+   📊 Mean absolute diff1: 0.001839
+   📊 Max relative diff1: 19.250000
+
+o_sum
+   📊 Max absolute diff: 0.046875
+   📊 Mean absolute diff: 0.002838
+   📊 Max relative diff: 43.250000
