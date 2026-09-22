@@ -1,6 +1,6 @@
 # Cognitive State Scaling
 
-**Scaling intelligence through persistent cognitive states.**
+**A new scaling-law program for growing intelligence through persistent cognitive states.**
 
 [中文说明](README_zh.md) · [Architecture](docs/architecture.md) · [Scaling protocol](docs/scaling_protocol.md) · [Roadmap](ROADMAP.md)
 
@@ -9,14 +9,21 @@
 > reference implementations—not the final fused kernels or a production memory system.
 > Claims from unpublished manuscripts are hypotheses to test, not repository guarantees.
 
-## Why state should become a scaling axis
+## A new scaling law for growing intelligence
 
 The prevailing scaling recipe enlarges parameters **P**, training data **D**, and context
 length **C**. It still treats almost every inference episode as a fresh start. A capable
 model can reconstruct a temporary working memory inside its context, yet that state is
 discarded, expensive to replay, and difficult to transfer.
 
-**Cognitive State Scaling (CSS)** studies a fourth resource:
+**Cognitive State Scaling (CSS)** proposes a new scaling law: besides scaling model size,
+data, and context, intelligence must scale the amount of *effective experience state* that
+can be formed, retained, selectively retrieved, and updated. We regard this as one of the
+necessary conditions for genuinely growing intelligence. A system that cannot preserve and
+reuse its own experience may become a stronger pretrained expert, but it remains an amnesic
+expert rather than an intelligence that continues to develop.
+
+The simplest loss surface is
 
 $$
 \mathcal{L}=F(P,D,C,S_{\mathrm{eff}}),
@@ -26,6 +33,24 @@ where $S_{\mathrm{eff}}$ is the effective capacity of persistent, retrievable, a
 updatable cognitive state. The aim is not merely a longer prompt. It is an architecture
 that can compress experience, retrieve a small relevant part, carry it between episodes,
 and consolidate it under explicit controls.
+
+A more operational form separates physical state from useful state and active computation:
+
+$$
+\mathcal L = F(P,D,C,S_{raw},S_{eff},K_{active},U_{rate},G_{consolidate}).
+$$
+
+The research program asks whether families of models exhibit a reproducible state-scaling
+term, for example
+
+$$
+\mathcal L \approx \mathcal L_\infty + aP^{-\alpha}+bD^{-\beta}+cC^{-\gamma}
++dS_{eff}^{-\delta}+\text{interaction terms},
+$$
+
+and whether accumulated state changes the *future learning curve*, rather than merely the
+current answer. CSS is therefore presented as a falsifiable scaling-law hypothesis and an
+engineering program, not yet as a universally established empirical law.
 
 We represent intelligence at step $t$ as
 
@@ -41,9 +66,19 @@ $$
 - $R$: sparse, query-dependent retrieval.
 - $U$: online state update; a slower process may consolidate state back into $\theta$.
 
-The strongest CSS hypothesis is a learning-to-learn law: useful state should reduce the
-new experience needed to master a related task,
+The strongest CSS hypothesis is a learning-to-learn law: useful experience should reduce
+the new data and optimization needed to master a related task,
 $\partial N_q(S)/\partial S_{\mathrm{eff}} < 0$.
+
+### Why it may be necessary
+
+Scaling $P$ expands what can be internalized during training; scaling $D$ expands prior
+experience; scaling $C$ expands temporary working context. None alone gives a model a
+bounded-cost, persistent, editable memory of what happens *after deployment*. Persistent
+state is needed to support cumulative experience, personal or domain adaptation, long-lived
+skills, causal credit across episodes, and learning-to-learn without replaying the entire
+history. CSS does not claim that memory alone is sufficient for intelligence; it claims that
+scalable state is one necessary substrate for intelligence that genuinely grows.
 
 ## Research lineage
 
@@ -63,17 +98,50 @@ The project unifies a sequence of ideas:
 
 | Component | Question | Mechanism | Role in CSS |
 |---|---|---|---|
-| **MVA** | How can fixed-size linear memory retain more of a Softmax model? | High-order QK integration and recursive multi-level vocabulary residuals | Capacity expansion |
-| **GPA** | What makes KV-cache compression principled? | Deduplication, position/content separation, positional compression, cross-layer reuse, multi-level readout | State formation |
-| **RSA** | How can a large state be read without activating all of it? | Deep–shallow residual memory and recursive sparse routing | Sparse retrieval |
-| **OEM** | How does temporary recurrent state become experience? | Learnable initial states optimized across sequences | Persistent memory |
-| **CRG-NTK / MST** | How do we preserve position and route long histories? | Position-scale augmentation and hierarchical token routing | Context/state interface |
+| **MVA** | How can fixed-size linear memory retain more of a Softmax model? | High-order QK integration combines complementary frequency channels; recursive vocabulary residuals make equivalent capacity grow multiplicatively while approximation error can decay across levels | Capacity expansion and Softmax inheritance |
+| **GPA** | Can an unboundedly growing Softmax KV cache have a bounded-state equivalent? | Finite-precision deduplication and counting establish a finite upper bound; position/content separation, inter-layer similarity, multi-level decomposition, and enhanced readout compress toward a practical fixed state | Theoretical foundation for near-unbounded effective memory |
+| **RSA** | How can a very large equivalent state be read precisely without activating all of it? | Coarse-to-fine deep-shallow residual memory and recursive sparse routing; shallow relevance selects deeper details | Sparse, noise-robust retrieval |
+| **OEM** | How does temporary recurrent state become accumulated experience? | Trainable initial recurrent states receive gradients across training sequences and act as explicit model memory | Persistent experience and consolidation |
+| **MST** | How can Softmax's filtering behavior be retained with near-linear long-context cost? | Multi-scale compression keeps routed regions at high resolution and compresses irrelevant regions progressively | Evidence routing and external-memory access |
+| **CRG-NTK** | How can the model reach memories at positions beyond its training window? | Cyclic, randomly truncated, dynamically growing positional augmentation plus relevance routing | Positional generalization and the context/state interface |
 
 MVA is published at ICML 2025: [paper and citation](https://proceedings.mlr.press/v267/ning25b.html).
 The length-extension work is available through
 [TMLR](https://www.jmlr.org/tmlr/papers/) and
 [OpenReview](https://openreview.net/forum?id=b29TPa8NPT). GPA, RSA, OEM, and MST are
 active research manuscripts; their interfaces and empirical claims may change.
+
+## GPA: why bounded state can represent an apparently unbounded cache
+
+GPA provides the central theoretical bridge from context scaling to state scaling. With
+$b$-bit values and key/value widths $d_k,d_v$, the number of distinct representable KV pairs
+is finite:
+
+$$
+C \leq 2^{b(d_k+d_v)}.
+$$
+
+For exact duplicate pairs, retaining each distinct pair once together with its occurrence
+count preserves the Softmax attention result exactly. Thus even an arbitrarily long token
+sequence does not imply an unbounded number of *distinct finite-precision KV types*. In this
+formal sense, Softmax attention can be viewed as a bounded-state linear model with an
+astronomically large upper bound.
+
+The key contribution is not to allocate that impossible flat bound. GPA explains how to
+compress toward a practical state whose single-level size is on the order of a head width,
+then recover much larger equivalent capacity through token-type bounds, position/content
+separation, cross-layer redundancy, multi-level residual composition, and stronger readout.
+As hierarchy depth approaches the feature/head dimension, the number of distinguishable
+compositions can approach the finite-precision upper bound of the original growing cache.
+We call this **near-unbounded effective memory**: fixed tensor shape and fixed per-token state
+cost, but an enormous combinatorial space of representable histories.
+
+This statement has important boundaries. Finite hardware never stores literal infinite
+information; counts also require precision, approximate matching introduces quantization
+error, and practical fixed-size states can collide or forget. The CSS program turns these
+boundaries into measurable scaling variables rather than hiding them behind the word
+“infinite.” GPA supplies the capacity argument; MVA, RSA, and OEM supply practical capacity,
+readout, and persistence mechanisms needed for cognitive and experiential transitions.
 
 ## The core architecture
 
@@ -87,6 +155,37 @@ CSS separates **storage capacity** from **active compute**.
    detached, forked, merged, serialized, and eventually moved across storage tiers.
 6. **Consolidate.** A slower learner converts stable state into model parameters while
    preserving provenance and forgetting controls.
+
+### Preliminary CSS system design
+
+```mermaid
+flowchart TB
+    X[events, interaction, documents, feedback] --> F[state formation: GPA]
+    F --> M[capacity expansion: MVA / multi-level residual states]
+    M --> R[sparse readout: RSA / MST]
+    R --> W[working cognition and action]
+    W --> U[online state update]
+    U --> M
+    M --> O[persistent prior state: OEM]
+    O --> F
+    M --> T[HBM -> DRAM -> SSD -> distributed state tiers]
+    T --> R
+    M --> K[slow consolidation]
+    K --> P[model parameters]
+```
+
+The initial design has three timescales:
+
+- **Fast working cognition:** token/chunk updates and sparse retrieval inside one episode.
+- **Persistent experience:** state snapshots survive context boundaries and become the prior
+  state of later episodes.
+- **Slow consolidation:** stable patterns are distilled into parameters; evidence and
+  provenance remain separately addressable.
+
+Its state API must eventually support `create`, `update`, `snapshot`, `fork`, `merge`,
+`transfer`, `consolidate`, and `forget`. The memory hierarchy should move hot state through
+HBM, CPU memory, SSD, and distributed storage while keeping active compute bounded by
+$K_{active}$ rather than total accumulated experience.
 
 The RSA reference operator implements the current two-stage formulation at each level:
 
@@ -199,6 +298,34 @@ where $K_{active}$ is the retrieved subset and $U_{rate}$ is the state update bu
 | Hierarchical CPU/SSD state store | Planned |
 | State fork/merge/transfer | Planned |
 | Consolidation and scaling-law suite | Planned |
+
+## Expected destination
+
+The project aims to build models that:
+
+1. retain useful experience across otherwise independent contexts;
+2. increase memory capacity without linearly increasing active compute or KV-cache length;
+3. retrieve precise evidence from a huge state while suppressing irrelevant memory;
+4. learn related tasks faster as useful state accumulates;
+5. transfer or fork experience between agents without copying all model parameters;
+6. consolidate durable knowledge while preserving provenance, deletion, and forgetting;
+7. expose a reproducible scaling surface linking loss, transfer, state capacity, active
+   state, update budget, and systems cost.
+
+## Next plan
+
+1. **Semantic baselines:** stabilize MVA/GPA/RSA/OEM reference equations and streaming tests.
+2. **Kernel release:** audit and publish transpose-aware scalar/vector GDN plus fused
+   4/8/16-level Triton paths, compared with PyTorch oracles and Gated DeltaNet.
+3. **Model integration:** release Qwen3/Qwen3.5 replacement modules, checkpoint conversion,
+   generation-cache, continued-pretraining, and lm-eval recipes.
+4. **State scaling experiments:** sweep levels, slots, precision, active top-k, duration,
+   experience count, and consolidation interval at matched compute.
+5. **Growing-intelligence evaluation:** measure tokens-to-criterion, forward/backward
+   transfer, retention, interference, source attribution, and selective forgetting.
+6. **Tiered runtime:** implement state snapshot/fork/merge/transfer and HBM/DRAM/SSD tiering.
+7. **Scaling-law validation:** fit and challenge the proposed CSS laws across model sizes,
+   domains, and experience sequences; publish negative results and regime boundaries.
 
 Contributions are welcome after reading [CONTRIBUTING.md](CONTRIBUTING.md). Research priorities
 and release gates are tracked in [ROADMAP.md](ROADMAP.md).

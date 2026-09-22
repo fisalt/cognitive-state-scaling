@@ -1,5 +1,9 @@
 # Roadmap
 
+The end goal is not only a faster attention layer. It is an empirical and systems foundation
+for a new Cognitive State Scaling Law: models should gain effective capacity and learn new
+related tasks faster as persistent, selectively active experience state grows.
+
 ## 0.1 — semantic reference (this release)
 
 - Unified state API and pure PyTorch MVA, GPA, RSA, and OEM.

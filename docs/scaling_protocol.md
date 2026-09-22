@@ -2,6 +2,21 @@
 
 The central goal is to measure effective state, not reward a larger allocation by definition.
 
+## Proposed law
+
+Cognitive State Scaling treats persistent effective state as a new scaling axis:
+
+$$
+\mathcal L \approx \mathcal L_\infty+aP^{-\alpha}+bD^{-\beta}+cC^{-\gamma}
++dS_{eff}^{-\delta}+\text{interactions}.
+$$
+
+This form is a hypothesis to fit and falsify. The stronger growing-intelligence prediction is
+that useful accumulated state shifts future learning curves:
+$\partial N_q(S)/\partial S_{eff}<0$, where $N_q$ is the new experience required to reach a
+fixed quality on task $q$. A state that only lowers current loss but does not improve future
+learning is useful memory, but not yet evidence for the full CSS claim.
+
 ## Controlled axes
 
 Sweep one axis at a time before fitting joint laws:
