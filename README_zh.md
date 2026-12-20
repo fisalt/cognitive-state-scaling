@@ -129,6 +129,10 @@ GPA 最重要的贡献不是直接分配这个不可实现的平坦上界，而�
 - `OEM`：带可学习前置记忆的 RSA；
 - 测试：梯度有限性、OEM 初始状态梯度、整段与逐 token 流式等价性。
 
+### 位置索引与多级 FP8 KV 联合记忆
+
+[参考实现](experimental/position_kv_memory/README_zh.md) 将 RoPE 后的 K、V 与 16 或 32 字节的位置索引绑定到同一路径，提供有序恢复、路径计数和三种流式读出。位置与内容的关联信息计入固定字节预算，每次完整读取仍需扫描所有已写入的页面。参见 [Qwen3-4B 连续 1M 实验](experimental/position_kv_memory/EXPERIMENTS.md) 和 [独立仓库](https://github.com/fisalt/position-kv-memory)。
+
 ### 完整 Qwen/Triton 实验源码
 
 此前在 `/home/wangning/rsa2_qwen3` 中实际使用的研究代码已经按源码快照公开到

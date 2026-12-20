@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+results/
+*.bin
+*.bf16
+*.u24
+*.safetensors
+*.tmp
+*.ready
+*.ok
+run*_check*.json
+run*_progress.json

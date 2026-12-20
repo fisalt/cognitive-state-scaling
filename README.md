@@ -218,6 +218,16 @@ state objects from every forward pass.
 - Tests for output shape, finite gradients, OEM memory gradients, and full-sequence versus
   token-streaming equivalence.
 
+### Position-indexed FP8 KV memory
+
+The [reference implementation](experimental/position_kv_memory/README.md) binds each
+post-RoPE key and value to a 16- or 32-byte position. It includes exact membership
+tests, ordered reconstruction, three streaming readouts and
+[per-head results](experimental/position_kv_memory/EXPERIMENTS.md) for a 1M-token
+Qwen3-4B trace. The encoded association consumes a finite byte budget. Each full
+read scans the occupied pages. The same snapshot is available in
+[the standalone repository](https://github.com/fisalt/position-kv-memory).
+
 ### Full Qwen/Triton research snapshot
 
 The repository now also includes the complete source snapshot used in the preceding Qwen3
